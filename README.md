@@ -28,7 +28,7 @@ Cliente Next.js para el sistema de gestión de cartones de bingo (Senete y Teleb
 
 | Rama | Uso | Despliegue |
 |------|-----|-----------|
-| `master` | Producción | Push → workflow `deploy-vps.yml` → VPS |
+| `master` | Producción | Push → workflow `publicar-imagen.yml` → GHCR → repositorio de infraestructura |
 | `develop` | Staging | Push → CI + CodeQL → al pasar, dispara Vercel Deploy Hook → Vercel (`cartones-app-web.vercel.app`, alias de producción) |
 | `next` | Integración (rama de trabajo) | Solo CI + CodeQL; features mergean acá primero y luego se promueven a `develop` |
 
@@ -142,7 +142,7 @@ El Deploy Hook está guardado como secret `VERCEL_DEPLOY_HOOK_URL` del repo.
 
 ### Producción (VPS)
 
-Push a `master` → workflow `deploy-vps.yml` → contenedor servido detrás de nginx-proxy + Cloudflare Tunnel en `rgq-cartones.eliasg.uk`.
+Push a `master` → workflow `publicar-imagen.yml`: compila la imagen para arm64, la sube a GHCR y avisa al repositorio de infraestructura, que la despliega detrás de nginx-proxy + Cloudflare Tunnel en `rgq-cartones.eliasg.uk` y purga la caché de Cloudflare.
 
 ---
 

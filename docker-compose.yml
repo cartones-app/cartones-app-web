@@ -44,5 +44,5 @@ services:
 
 networks:
   proxy:
-    # Network externa creada por ~/infra-claude/vps (nginx-proxy + cloudflared).
+    # Red externa creada por el repositorio de infraestructura (nginx-proxy + cloudflared).
     external: true

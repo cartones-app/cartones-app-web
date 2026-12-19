@@ -1,0 +1,29 @@
+services:
+  frontend:
+    image: ghcr.io/cartones-app/cartones-app-web:${VERSION:?}
+    container_name: cartones_frontend
+    restart: always
+    mem_limit: 256m
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-http://backend:9001}
+      NEXTAUTH_URL: ${NEXTAUTH_URL}
+      AUTH_URL: ${AUTH_URL:-${NEXTAUTH_URL}}
+      AUTH_TRUST_HOST: ${AUTH_TRUST_HOST:-true}
+      AUTH_SECRET: ${AUTH_SECRET}
+      AUTH_KEYCLOAK_ID: ${AUTH_KEYCLOAK_ID}
+      AUTH_KEYCLOAK_SECRET: ${AUTH_KEYCLOAK_SECRET}
+      AUTH_KEYCLOAK_ISSUER: ${AUTH_KEYCLOAK_ISSUER}
+    networks: [proxy]
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').createConnection(3000,'localhost').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+networks:
+  proxy: { external: true }
